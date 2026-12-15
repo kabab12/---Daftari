@@ -71,6 +71,14 @@ assert "<script>" in s
 s = s.replace("<script>", shim + "<script>", 1)
 s = s.replace('<link rel="manifest" href="manifest.json">', "")
 
+# (د) حذف «الملاحظة» من الديون (من النموذج ومن معاملات العميل). اسم السلعة في المبيعات يبقى
+old_f = """<input id="fItem" placeholder="${o.kind==='sale'?'اسم السلعة':'ملاحظة (اختياري)'}" value="${esc(t.item||'')}">"""
+assert s.count(old_f)==1, "لم أجد حقل الملاحظة"
+s = s.replace(old_f, """<input id="fItem" ${o.kind==='sale'?'':'type="hidden" '}placeholder="اسم السلعة" value="${esc(t.item||'')}">""")
+old_m = """${esc(t.item||'')}${t.item?' · ':''}${t.date}"""
+assert s.count(old_m)==1, "لم أجد سطر الملاحظة في المعاملة"
+s = s.replace(old_m, """${t.kind==='debt'?'':esc(t.item||'')}${t.kind!=='debt'&&t.item?' · ':''}${t.date}""")
+
 import re
 # (ج) نسخ احتياطي كملف / إرسال بالبريد / استرجاع من ملف
 BK_JS = r"""const BKN=()=>'daftari-backup-'+today()+'.json';
@@ -105,7 +113,7 @@ s = s.replace(anchor, BK_JS + anchor)
 
 old_btns = """${SYNC&&SYNC.ok?'':'<button class="mi" data-a="bk">نسخ احتياطي (نسخ البيانات)</button>'}<button class="mi" data-a="rs">استرجاع</button>"""
 assert s.count(old_btns)==1
-s = s.replace(old_btns, '<button class="mi" data-a="bkf">💾 حفظ نسخة احتياطية كملف</button><button class="mi" data-a="bkm">✉ إرسال نسخة احتياطية لبريدي</button><button class="mi" data-a="rsf">📂 استرجاع من ملف</button><button class="mi" data-a="bk">نسخ البيانات كنص</button><button class="mi" data-a="rs">استرجاع من نص</button>')
+s = s.replace(old_btns, '<button class="mi" data-a="bkf">💾 حفظ نسخة احتياطية كملف</button><button class="mi" data-a="bkm">✉ إرسال نسخة احتياطية لبريدي</button><button class="mi" data-a="rsf">📂 استرجاع من ملف</button><button class="mi" data-a="rs">استرجاع من نص</button>')
 
 pat = re.compile(r"""\$\{SYNC&&SYNC\.ok\?'':`<a class="mi" target="_blank" rel="noopener" href="\$\{mailTo\('دفتري: نسخة احتياطية '.*?أرسل نسخة احتياطية لبريدي</a>`\}""", re.S)
 assert len(pat.findall(s))==1, "لم أجد رابط النسخة بالبريد القديم"
