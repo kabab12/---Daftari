@@ -71,14 +71,6 @@ assert "<script>" in s
 s = s.replace("<script>", shim + "<script>", 1)
 s = s.replace('<link rel="manifest" href="manifest.json">', "")
 
-# (د) حذف «الملاحظة» من الديون (من النموذج ومن معاملات العميل). اسم السلعة في المبيعات يبقى
-old_f = """<input id="fItem" placeholder="${o.kind==='sale'?'اسم السلعة':'ملاحظة (اختياري)'}" value="${esc(t.item||'')}">"""
-assert s.count(old_f)==1, "لم أجد حقل الملاحظة"
-s = s.replace(old_f, """<input id="fItem" ${o.kind==='sale'?'':'type="hidden" '}placeholder="اسم السلعة" value="${esc(t.item||'')}">""")
-old_m = """${esc(t.item||'')}${t.item?' · ':''}${t.date}"""
-assert s.count(old_m)==1, "لم أجد سطر الملاحظة في المعاملة"
-s = s.replace(old_m, """${t.kind==='debt'?'':esc(t.item||'')}${t.kind!=='debt'&&t.item?' · ':''}${t.date}""")
-
 import re
 # (ج) نسخ احتياطي كملف / إرسال بالبريد / استرجاع من ملف
 BK_JS = r"""const BKN=()=>'daftari-backup-'+today()+'.json';
