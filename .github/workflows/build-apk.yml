@@ -20,10 +20,12 @@ jobs:
         with:
           python-version: '3.12'
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Install SDK pieces
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      # أندرويد SDK مثبّت أصلًا على ريونر GitHub، فلا نستخدم setup-android
+      - name: Android SDK licenses and platform
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0" || true
 
       - uses: gradle/actions/setup-gradle@v4
         with:
