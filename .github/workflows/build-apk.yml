@@ -1,0 +1,47 @@
+name: Build Daftari APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install SDK pieces
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Install Pillow
+        run: python3 -m pip install --quiet pillow
+
+      - name: Build APK
+        run: bash daftari-build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daftari-apk
+          path: dist/daftari.apk
+
+      - name: Keep signing key (first build only)
+        uses: actions/upload-artifact@v4
+        with:
+          name: daftari-keystore
+          path: daftari.keystore
